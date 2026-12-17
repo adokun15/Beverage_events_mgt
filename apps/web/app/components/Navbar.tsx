@@ -105,7 +105,7 @@ export default function NavigationBar({ user }: Props) {
   return (
     <nav
       ref={navRef}
-      className="relative flex w-full items-center justify-between 
+      className="relative flex w-full items-center mb-10 justify-between 
       card px-4 py-3 sm:px-6 lg:px-[10%]"
     >
       {/* Logo */}

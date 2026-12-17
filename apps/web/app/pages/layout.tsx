@@ -21,11 +21,11 @@ export default function AppLayout() {
   const  { pathname }= useLocation();
 
   return (
-    <>
+    <main className="space-y-8">
       { (pathname !== "/" && pathname  !== "/login" &&  pathname  !== "/register")  && <NavigationBar user={user} />}
-      <main>
+      <main className="relative">
         <Outlet />
       </main>
-    </>
+    </main>
   );
 }

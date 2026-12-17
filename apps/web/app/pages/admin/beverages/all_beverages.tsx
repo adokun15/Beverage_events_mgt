@@ -185,12 +185,13 @@ export default function AllBeverages() {
             placeholder="Price in naira"
             className="rounded-lg border border-border px-3 py-2 text-sm"
           />
-
+          
+          {/* Allow user upload file with the other data! */}
           <input
             name="image_url"
-            type="url"
+            type="file"
             placeholder="Image URL (optional)"
-            className="rounded-lg border border-border px-3 py-2 text-sm sm:col-span-2"
+            className="rounded-lg border border-border w-fit min-w-20 px-3 py-2 text-sm sm:col-span-2"
           />
 
           <div className="sm:col-span-2">

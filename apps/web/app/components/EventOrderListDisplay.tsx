@@ -1,8 +1,11 @@
+
 import { Link } from "react-router";
+
 interface EventOrder {
   event_id: string;
-  name: string;
-  total: number;
+  event_name: string;
+  event_date: string;
+  expected_guests: number;
   status: string;
 }
 
@@ -11,167 +14,128 @@ export default function EventOrderListDisplay({
 }: {
   events: EventOrder[];
 }) {
-  if (!events || !events.length) {
-    return <p>You have not added any event yet!</p>;
+  if (!events || events.length === 0) {
+    return (
+      <p className="p-6 text-sm text-gray-500">
+        You have not added any event yet!
+      </p>
+    );
   }
 
   return (
-    <main className="card px-4 space-y-4 py-6 ">
-      {/* Search, Filter, Sort; */}
-      <article className="flex justify-between">
-        {/** */}
-        {/* Bug: wont filter number expect u remove the '0' */}
+    <div className="w-full overflow-x-auto">
 
-        {/* 
-        <SearchInput
-          placeholder="Search Order by id, customer name"
-          className="w-80 rounded-md border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
-          />
-        */}
+      <table className="w-full text-left table-auto min-w-max">
 
-        {/*
-        <div>
-          <div className="flex gap-2">
-            <SelectActionButton
-              title="Sort"
-              logo={faSort}
-              className="text-sm font-medium gap-x-2 
-          items-center flex  text-gray-600 hover:text-black"
-            >
-              <li>By Name</li>
-              <li>By Price</li>
-              <li>By Date</li>
-            </SelectActionButton>
-            <SelectActionButton
-              title="Filter"
-              logo={faFilter}
-              className="text-sm font-medium gap-x-2 
-            items-center flex  text-gray-600 hover:text-black"
-            >
-              <li>category</li>
-              <button className="bg-primary text-white border-2 rounded-full">
-                Apply filter
-              </button>
-            </SelectActionButton>
-          </div>
-        </div>
-    */}
-      </article>
+        {/* Table Header */}
+        <thead>
+          <tr>
+            <th className="p-4 border-y border-blue-gray-100 bg-blue-gray-50/50">
+              <p className="text-sm font-medium text-blue-gray-900 opacity-70">
+                Event
+              </p>
+            </th>
 
-      {/*
-      {orders?.length === 0 && (
-        <p className="text-center font-medium text-xl">Order not found</p>
-      )}
-          */}
+            <th className="p-4 border-y border-blue-gray-100 bg-blue-gray-50/50">
+              <p className="text-sm font-medium text-blue-gray-900 opacity-70">
+                Guests
+              </p>
+            </th>
 
-      {/**/}
-      {events?.length > 0 && (
-        <>
-          <div className="overflow-hidden">
-            <table className="w-full space-y-4 text-sm text-left">
-              <thead className="border-b-secondary90 border-b-4 w-fit uppercase text-xs">
-                <tr>
-                  <th scope="col" className="px-6 py-3">
-                    Order Id
-                  </th>
-                  <th className="px-6 py-3 text-nowrap">Event Name</th>
-                  <th className="px-6 py-3 text-nowrap">Status</th>
-                  {/* 
-                  <th className="px-6 py-3 text-nowrap">Status</th>
-                  <th className="px-6 py-3 text-nowrap">Date</th>
-                  */}
-                </tr>
-              </thead>
-              <tbody>
-                {events &&
-                  events?.length > 0 &&
-                  events?.map((order) => (  
-                    <tr key={order?.event_id}>
-                      <td className="px-6 font-medium text-base capitalize py-4 text-gray-700">
-                        <Link
-                          className="border-b-primary border-dashed border-b-2"
-                          to={`orders/${order?.event_id}`}
-                        >
-                          #{order?.event_id}
-                        </Link>
-                      </td>
-                      <td className="px-6 capitalize py-4 text-gray-700">
-                        <h3 className="font-medium">{order?.name}</h3>
-                      </td>
-                      <td className="px-6 capitalize py-4 text-gray-700">
-                        <p className="font-medium">{order.status}</p>
-                      </td>
-                      <td className="px-6 py-4 capitalize">
-                        <span className="rounded-full text-primary font-bold px-3 py-1">
-                          Check
-                        </span>
-                      </td>
-                      {/*
-                      <td className="px-6 capitalize py-4 text-gray-700">
-                        {order?.order_creation &&
-                          new Date(order?.order_creation).toLocaleDateString()}
-                      </td>
-                          */}
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
+            <th className="p-4 border-y border-blue-gray-100 bg-blue-gray-50/50">
+              <p className="text-sm font-medium text-blue-gray-900 opacity-70">
+                Status
+              </p>
+            </th>
 
-          {/**/}
-          {/*
-          <div className="flex items-center justify-between mt-6">
-            <p className="text-sm text-gray-600">
-              Total <span className="font-semibold">{total_orders}</span>
-            </p>
+            <th className="p-4 border-y border-blue-gray-100 bg-blue-gray-50/50">
+              <p className="text-sm font-medium text-blue-gray-900 opacity-70">
+                Event Date
+              </p>
+            </th>
 
-            <article className="flex items-center gap-4">
-              <SelectActionButton
-                title={queryParams?.get("limit") || 30}
-                logo_right={true}
-                logo_style="text-black"
-                logo={faChevronDown}
+            <th className="p-4 border-y border-blue-gray-100 bg-blue-gray-50/50">
+              <p className="text-sm font-medium text-blue-gray-900 opacity-70">
+                Actions
+              </p>
+            </th>
+          </tr>
+        </thead>
+
+        {/* Table Body */}
+        <tbody>
+
+          {events.map((event) => {
+
+            const status = event.status.toLowerCase();
+
+            const statusStyle =
+              status === "completed"
+                ? "bg-green-100 text-green-700"
+                : status === "pending"
+                  ? "bg-yellow-100 text-yellow-700"
+                  : "bg-blue-gray-500/20 text-blue-gray-900";
+
+            return (
+              <tr
+                key={event.event_id}
+                className="border-b border-blue-gray-50 hover:bg-gray-50 transition-colors"
               >
-                <li>
-                  <button
-                    onClick={() =>
-                      setQueryParams({
-                        limit: 30,
-                      })
-                    }
+
+                {/* Event Name */}
+                <td className="p-4">
+                  <div className="flex flex-col">
+                    <p className="text-sm font-medium text-blue-gray-900">
+                      {event.event_name}
+                    </p>
+                  </div>
+                </td>
+
+                {/* Expected Guests */}
+                <td className="p-4">
+                  <p className="text-sm text-blue-gray-900">
+                    {event.expected_guests}
+                  </p>
+                </td>
+
+                {/* Status */}
+                <td className="p-4">
+                  <div className="w-max">
+                    <span
+                      className={`inline-block px-2 py-1 text-xs font-semibold uppercase rounded-md ${statusStyle}`}
+                    >
+                      {event.status}
+                    </span>
+                  </div>
+                </td>
+
+                {/* Event Date */}
+                <td className="p-4 whitespace-nowrap">
+                  <p className="text-sm text-blue-gray-900">
+                    {new Date(event.event_date).toLocaleDateString("en-NG", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </p>
+                </td>
+
+                {/* Actions */}
+                <td className="p-4">
+                  <Link
+                    to={`/events/${event.event_id}`}
+                    className="font-medium text-secondary hover:text-secondary90"
                   >
-                    30
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() =>
-                      setQueryParams({
-                        limit: 50,
-                    })
-                }
-                  >
-                    50
-                    </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() =>
-                      setQueryParams({
-                        limit: 100,
-                      })
-                    }
-                  >
-                    100
-                  </button>
-                </li>
-              </SelectActionButton>
-            <PaginateButton total_item_length={total_orders} /> 
-            </article>
-          </div>
-          */}
-        </>
-      )}
-    </main>
+                    View
+                  </Link>
+                </td>
+
+              </tr>
+            );
+          })}
+
+        </tbody>
+      </table>
+    </div>
   );
 }
