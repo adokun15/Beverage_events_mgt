@@ -22,7 +22,7 @@ export default function AppLayout() {
 
   return (
     <main className="space-y-8">
-      { (pathname !== "/" && pathname  !== "/login" &&  pathname  !== "/register")  && <NavigationBar user={user} />}
+      { (pathname !== "/" && pathname  !== "/login" &&  pathname  !== "/register" &&  pathname  !== "/forgot_password")  && <NavigationBar user={user} />}
       <main className="relative">
         <Outlet />
       </main>

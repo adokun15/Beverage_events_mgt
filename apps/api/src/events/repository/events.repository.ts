@@ -251,21 +251,33 @@ export const GetEvent = async (user_id: string, event_id: string) => {
   }
 };
 
-export const GetAllEvents = async (user_id: string, filter?: IFilterEvents) => {
-  try {
-    const query = `
-         select * from events 
-         where customer_id = $1`;
 
-    const res = await pool.query(query, [user_id]);
+export const GetAllEvents = async (user_id: string, filter?: IFilterEvents) => {
+  try { 
+  let query = `
+   select 
+    *
+   from events 
+  where customer_id = $2
+  and (event_name ILIKE $1 || '%')
+  ORDER BY created_at DESC
+  `
+
+  const searchTerm = filter?.search;
+  const res = await pool.query(query, [
+  searchTerm || "",
+  user_id
+]);
 
     if (res.rows.length === 0) {
       return [];
     }
 
     const events = res.rows as IEvent[];
-    return events;
-  } catch (e) {
+    return events;  
+    
+    } catch (e) {
+      console.log(e)
     handlePgError(e);
   }
 };

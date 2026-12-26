@@ -38,6 +38,7 @@ export interface IUpdateEvent {
 
 export interface IManagedEventUpdate {
   status?:
+   "pending"
     | "approved"
     | "rejected"
     | "assigned"
@@ -65,6 +66,20 @@ export interface IFilterEvents {
   sortBy?: "expected_guests" | "state" | "event_date" | "created_at" | null;
   sortOrder?: "asc" | "desc" | null;
   user?: string;
-  status?:
-    "drafts" | "pending" | "processing" | "cancelled" | "completed" | null;
-}
+  status?: "pending"
+    | "approved"
+    | "rejected"
+    | "assigned"
+    | "in_progress"
+    | "completed"
+    | "cancelled";
+
+  price_range_from?: string,
+  price_range_to?: string,
+  creation_date_from?: string,
+  creation_date_to?: string,
+  guest_range_from?: string,
+  guest_range_to?: string,
+  event_date_from?: string,
+  event_date_to?: string
+  }

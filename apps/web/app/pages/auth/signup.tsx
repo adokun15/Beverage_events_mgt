@@ -89,9 +89,24 @@ export default function RegisterPage() {
   const response = fetcher.data;
 
   return (
-    <fetcher.Form className="card mx-auto my-16 md:max-w-114 space-y-6" method="post">
-      <header>
-        <h2 className="font-semibold text-xl">Join the Guinness Family 🤎</h2>
+    <main  className="mx-auto my-12 md:max-w-114 space-y-6">
+      <button type='button' className="rounded-full border">
+        <Link to='/'>
+         {/* GO BACK ICON */} Back
+        </Link> 
+        </button>
+    <fetcher.Form className="card space-y-6" method="post">
+       <header>
+ <div>
+  <img
+  className="mx-auto mb-3 block"
+          src="/favicon.ico"
+          width={64}
+          height={64}
+          alt="Guinness"
+        />
+        <h2 className="font-semibold text-xl">Join the Guinness Family </h2>
+        </div>
         <p className="text-gray-400 text-xs">We are here to serve you..</p>
         <p className="mt-3.5 text-xs text-danger">{response?.error}</p>
       </header>
@@ -152,5 +167,6 @@ export default function RegisterPage() {
         </p>
       </div>
     </fetcher.Form>
+    </main>
   );
 }

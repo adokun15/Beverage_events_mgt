@@ -152,8 +152,10 @@ export const DeleteUserFromDb = async (identifier: string) => {
 //Admins: Gets all user;
 export const GetAllUsersDb = async (filter: IFilterUser) => {
   try {
-    const { page, limit, search, role, sortBy, sortOrder } = filter;
+    const { page, limit, search:s, role, sortBy, sortOrder } = filter;
 
+     const search = decodeURIComponent(s || '')
+    
     const offset = Number(page) * Number(limit);
 
     const query = `
@@ -212,6 +214,7 @@ OFFSET $4;
       total: countResult.rows[0].total as number,
     }
   } catch (e) {
+   
     handlePgError(e);
   }
 };

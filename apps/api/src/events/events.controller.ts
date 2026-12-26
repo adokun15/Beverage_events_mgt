@@ -77,7 +77,9 @@ export const getAllEventsController = asyncHandler(
      if(!userId){
       throw new ValidationError({}, 'Login to get all Events!')
      }
+
     const filter: IFilterEvents = req.query;
+
     const userData = await GetUserDetails(userId);
 
     //For personal users;
