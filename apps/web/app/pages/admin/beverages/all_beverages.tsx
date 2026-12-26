@@ -189,7 +189,7 @@ export default function AllBeverages() {
           {/* Allow user upload file with the other data! */}
           <input
             name="image_url"
-            type="file"
+            type="text"
             placeholder="Image URL (optional)"
             className="rounded-lg border border-border w-fit min-w-20 px-3 py-2 text-sm sm:col-span-2"
           />

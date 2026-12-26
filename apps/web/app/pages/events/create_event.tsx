@@ -1,8 +1,9 @@
 //Create Order Detail!
-import { redirect, data } from "react-router";
+import { redirect, data, useSearchParams } from "react-router";
 import type { Route } from "./+types/create_event";
 import { user_cookie_token } from "../../cookies.server";
-import EventForm from "../../components/EventForm";
+import EventForm from "../../components/EventFormDetails";
+import EventFormDrinks from "../../components/EventFormDrinks";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export async function loader() {
@@ -28,13 +29,19 @@ export async function loader() {
 // eslint-disable-next-line react-refresh/only-export-components
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
+  const url = new URL(request.url);
 
-  const event_name = String(formData.get("event_name") ?? "").trim();
-  const event_date = String(formData.get("event_date") ?? "");
-  const expected_guests = Number(formData.get("expected_guests"));
+  //Gotten from searchparam
+  const event_name = String(url.searchParams.get("event_name") ?? "").trim();
+  const event_date_day = String(url.searchParams.get("event_date_day") ?? "");
+  const event_date_month = String(url.searchParams.get("event_date_month") ?? "");
+  const event_date_year = String(url.searchParams.get("event_date_year") ?? "");
+  const expected_guests = Number(url.searchParams.get("expected_guests"));
 
+  console.log(event_date_day,event_date_month, event_date_year, expected_guests, event_name);
+
+  let event_date = new Date(+event_date_year, (+event_date_month - 1),+event_date_day);
   let items;
-
   try {
     items = JSON.parse(String(formData.get("items") ?? "[]"));
   } catch {
@@ -119,14 +126,17 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function CreateNewEventOrderPage({
-  loaderData,
+  loaderData, 
 }: Route.ComponentProps) {
+  const [search] = useSearchParams()
+
+
+  const drink_path = search.get('open_drinks');
+
   return (
-    <main className="md:max-w-3xl space-y-4 mx-auto">
-      <h3 className="text-h font-medium text-2xl text-center">
-        Create a new Event
-      </h3>
-      <EventForm drinks={loaderData.drinks} />
+    <main className=" space-y-4 mx-auto"> 
+      {drink_path && <EventFormDrinks drinks={loaderData.drinks}/>}
+      { !drink_path && <EventForm/>}
     </main>
   );
 }
