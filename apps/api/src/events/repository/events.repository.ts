@@ -375,41 +375,104 @@ export const GetEventWithUser = async (user_id: string, event_id: string) => {
 
 ////IFiltereventsUser
 export const GetAllEventsWithUser = async (filter?: IFilterEvents) => {
-  
+  //More filter
+
   try {
-    const query = `
-  SELECT
-    e.*,
-    COUNT(e.event_id) OVER () AS total_count,
-    u.first_name AS first_name,
-    u.email AS email,
-    u.user_id AS user_id
-  FROM events e
-  LEFT JOIN users u
-    ON e.customer_id = u.user_id
-  WHERE (
-    e.event_name ILIKE $1 || '%'
-    OR u.email ILIKE $1 || '%'
-  )
-  OFFSET $2
-  LIMIT $3
-`;
+        const searchTerm = filter?.search;
 
-    const searchTerm = filter?.search;
-
-    const res = await pool.query(query, [
-      searchTerm || "",
+        const havingConditions = [];
+    const conditions = [];
+    const values = [
+        searchTerm || "",
       filter?.page || 0,
       filter?.limit || 50,
-    ]);
+    ];
+
+//status
+if (filter && filter.status) {
+  values.push(filter.status);
+  conditions.push(`e.status = $${values.length}`);
+}
+
+// Guest range
+if (filter?.guest_range_from) {
+  values.push(filter.guest_range_from);
+  conditions.push(`e.expected_guests >= $${values.length}`);
+}
+
+if (filter?.guest_range_to) {
+  values.push(filter.guest_range_to);
+  conditions.push(`e.expected_guests <= $${values.length}`);
+}
+
+// Price range
+if (filter?.price_range_from != null && filter.price_range_from !== "") {
+  values.push(filter.price_range_from);
+  havingConditions.push(`COALESCE(SUM(ei.quantity * (ei.unit_price_minor_units / 100)), 0) >= $${values.length}`);
+}
+
+if (filter?.price_range_to != null && filter.price_range_to !== "") {
+  values.push(filter.price_range_to);
+  havingConditions.push(`COALESCE(SUM(ei.quantity * (ei.unit_price_minor_units / 100)), 0) <= $${values.length}`);
+}
+
+// Event date range
+if (filter?.event_date_from) {
+  values.push(filter.event_date_from);
+  conditions.push(`e.event_date >= $${values.length}`);
+}
+
+if (filter?.event_date_to) {
+  values.push(filter.event_date_to);
+  conditions.push(`e.event_date < $${values.length}`);
+}
+
+if (filter?.creation_date_from) {
+  values.push(filter.creation_date_from);
+  conditions.push(`e.created_at >= $${values.length}`);
+}
+
+if (filter?.creation_date_to) {
+  values.push(filter.creation_date_to);
+  conditions.push(`e.created_at < $${values.length}`);
+}
+
+const query = `
+SELECT
+    e.*,
+    COALESCE(SUM(ei.quantity * (ei.unit_price_minor_units / 100)), 0) AS total_price,
+    COUNT(*) OVER () AS total_count,
+    u.first_name,
+    u.email,
+    u.user_id
+FROM events e
+LEFT JOIN event_items ei ON ei.event_id = e.event_id
+LEFT JOIN users u ON e.customer_id = u.user_id
+WHERE (
+    e.event_name ILIKE $1 || '%'
+    OR u.email ILIKE $1 || '%'
+)
+${conditions.length ? `AND ${conditions.join(" AND ")}` : ""}
+GROUP BY e.event_id, u.user_id
+${havingConditions.length ? `HAVING ${havingConditions.join(" AND ")}` : ""}
+ORDER BY e.created_at DESC
+OFFSET $2
+LIMIT $3
+`;
+console.log(filter)
+console.log(query)
+
+    const res = await pool.query(query, values);
 
     if (res.rows.length === 0) {
       return [];
     }
 
     const eventslist_user = res.rows;
+    console.log(eventslist_user)
     return eventslist_user;
   } catch (e) {
+    console.log(e)
     handlePgError(e);
   }
 };

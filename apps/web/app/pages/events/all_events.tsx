@@ -37,7 +37,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   
 
   //Administative Filter;
-
   //Status, 
   const state = url.searchParams.get("status") || "";
   if (state) {
@@ -46,7 +45,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   
   // price-range(min, max),
   const price_from = url.searchParams.get("price_range_from") || 100;
-  const price_to = url.searchParams.get("price_range_to") || 100000;
+  const price_to = url.searchParams.get("price_range_to") || '';
   if(price_from || price_to){
     new_query.set('price_range_from',encodeURIComponent(price_from));
     new_query.set('price_range_to',encodeURIComponent(price_to));
