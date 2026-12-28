@@ -1,9 +1,17 @@
-const adminStats = [
-  { label: "Total Events", value: "—" },
-  { label: "Pending Events", value: "—" },
-  { label: "Completed Events", value: "—" },
-  { label: "Total Users", value: "—" },
-];
+import { user_cookie_token } from "../../cookies.server";
+import type { Route } from "./+types/home";
+import { useLoaderData} from "react-router"
+
+
+
+type LoaderData = {
+
+   total_events: number,
+      pending_events: number,
+      completed_events: number,
+      total_users: number
+  error?: string;
+};
 
 const adminActions = [
   {
@@ -22,8 +30,56 @@ const adminActions = [
     href: "/admin/beverages",
   },
 ];
+export async function loader({ request }: Route.LoaderArgs) {
+  const cookieHeader = request.headers.get("Cookie");
+  const cookie = (await user_cookie_token.parse(cookieHeader)) || {};
+
+  if (!cookie.token) {
+    throw new Response("Unauthorized", { status: 401 });
+  }
+  const response = await fetch(
+    `${import.meta.env.VITE_BACKEND_URL}/user/stat`,
+    {
+      headers: {
+        Authorization: `Bearer ${cookie.token}`,
+      },
+    },
+  );
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Response("You are not authorized to view stats.", {
+      status: response.status,
+    });
+  }
+
+  if (!response.ok) {
+    throw new Response("Failed to load stats.", {
+      status: response.status,
+    });
+  }
+
+  const result = await response.json();
+
+  if(!result.status) {
+    //Throw some Error
+  }
+
+  return {
+     total_events: result.data?.stat.total_events,
+      pending_events: result.data?.stat.pending_events,
+      completed_events: result.data?.stat.completed_events,
+      total_users: result.data?.stat.total_users
+  };
+}
 
 export default function AdminHomePage() {
+  const l = useLoaderData<typeof loader>() as LoaderData;
+const adminStats = [
+  { label: "Total Events", value: l.total_events },
+  { label: "Pending Events", value: l.pending_events },
+  { label: "Completed Events", value: l.completed_events },
+  { label: "Total Users", value: l.total_users },
+]; 
   return (
     <main className="space-y-12">
       <header className="border-b-2 py-6">

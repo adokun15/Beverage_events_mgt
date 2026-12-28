@@ -6,6 +6,7 @@ import {
   GetAllUsers,
   GetUserDetails,
   UpdateUserDetails,
+  GetAdminStat
 } from "./users.service.js";
 import { IFilterUser, IUpdateUser } from "../utils/types/interfaces/user.js";
 import ValidationError from "../utils/exceptions/validationError.js";
@@ -66,34 +67,23 @@ export const getUserController = asyncHandler(
 
 export const GetDashboardStatController = asyncHandler(
   async (req: Request, res: Response) => {
-    const userId = req.userId;
-    // const targetUserId = req.query.user_id as string | undefined;
-    /*
+    const userId = req?.userId;
+    
+    if(!userId){
+      throw new ValidationError({}, 'Unauthorized access!')
+    }
+    
     const user = await GetUserDetails(userId);
+
     if (user.role === "admin") {
-      //return p;latform stats
-      const admin_stat = await GetAdminStat(userId);
+      //return platform stats
+      const admin_stat = await GetAdminStat();
       res.json({
-        status: false,
+        status: true,
         data: { stat: admin_stat },
       });
     }
-    if (user.role === "consumer") {
-      //return p;latform stats
-      const user_stat = await GetUserStat(userId);
-      res.json({
-        status: false,
-        data: { stat: user_stat },
-      });
-    }
-*/
-    res.json({
-      status: false,
-      data: null,
-    });
-
-    return;
-  },
+   },
 );
 
 export const getUserController = asyncHandler(

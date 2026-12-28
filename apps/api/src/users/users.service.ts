@@ -3,6 +3,7 @@ import NotFoundError from "../utils/exceptions/NotFound.js";
 import {
   CreateUser,
   GetAllUsersDb,
+  GetGeneralAdminStat,
   GetUser,
   UpdateUser,
 } from "./repository/users.repository.js";
@@ -205,13 +206,13 @@ export const GetUserStat = async (id: string, filter: IFilterUser) => {
   };
 };
 
-export const GetAdminStat = async (id: string) => {
-  //  const stat = await GetGeneralStat(id, "admin");
+export const GetAdminStat = async () => {
+  const stat = await GetGeneralAdminStat();
 
   return {
-    //   total_events : stat.total_events,
-    // pending_events: stat.pending_events,
-    // completed_events: stat.completed_events,
-    // total_users: stat.total_users,
+     total_events : stat.total_events,
+     pending_events: stat.pending_events,
+     completed_events: stat.completed_events,
+     total_users: stat.total_users,
   };
 };

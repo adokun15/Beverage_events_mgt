@@ -238,4 +238,22 @@ OFFSET $4;
     handlePgError(e);
   }
 };*/
+
 //Admin: batch change user: 'priority, roles'
+export const GetGeneralAdminStat = async () => {
+  try {
+    const result = await pool.query(`
+  SELECT
+    COUNT(*) FILTER (WHERE status = 'pending')::int AS pending_events,
+    COUNT(*) FILTER (WHERE status = 'completed')::int AS completed_events,
+    COUNT(*)::int AS total_events,
+    (SELECT COUNT(*)::int FROM users) AS total_users
+  FROM events
+`);
+
+ const res = result.rows[0]
+ return res;
+  }catch (e){
+    handlePgError(e);
+  }
+}
