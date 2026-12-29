@@ -214,6 +214,9 @@ export const GetEvent = async (user_id: string, event_id: string) => {
           e.rejection_reason,
           e.created_at,
           e.updated_at,
+		  distributor.phone_number AS distributor_phone,
+		  distributor.email AS distributor_email,
+		  distributor.first_name AS distributor_name,
           COALESCE(
             json_agg(
               json_build_object(
@@ -223,6 +226,7 @@ export const GetEvent = async (user_id: string, event_id: string) => {
                 'quantity', ei.quantity,
                 'unit_price_minor_units', ei.unit_price_minor_units
               )
+			   ORDER BY b.name
             ) FILTER (WHERE b.drink_id IS NOT NULL),
             '[]'::json
           ) AS drinks
@@ -231,11 +235,11 @@ export const GetEvent = async (user_id: string, event_id: string) => {
           ON ei.event_id = e.event_id
         LEFT JOIN beverage_items b
           ON b.drink_id = ei.drink_id
-        
+        LEFT JOIN users distributor
+		  ON distributor.user_id = e.handled_by
         WHERE e.customer_id = $1
           AND e.event_id = $2
-        GROUP BY e.event_id
-       
+        GROUP BY e.event_id, distributor.user_id
         `;
 
     const res = await pool.query(query, [user_id, event_id]);
@@ -247,6 +251,7 @@ export const GetEvent = async (user_id: string, event_id: string) => {
     const event = res.rows[0] as IEvent;
     return event;
   } catch (e) {
+    console.log(e)
     handlePgError(e);
   }
 };

@@ -161,6 +161,7 @@ export const GetAllUsersDb = async (filter: IFilterUser) => {
     const query = `
     SELECT
     user_id,
+    phone_number,
     email,
     first_name,
     role,

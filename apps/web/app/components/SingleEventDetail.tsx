@@ -30,12 +30,23 @@ type EventOrder = {
   event_id: string;
   event_name: string;
   total?: number;
-  status: string;
   event_date: string;
-  handled_by: string;
   expected_guests: number;
   rejection_reason: string | null;
   drinks: Drink[];
+  event_poster_url?: string;
+  created_at: Date;
+  status:  "pending"
+    | "approved"
+    | "rejected"
+    | "assigned"
+    | "in_progress"
+    | "completed"
+    | "cancelled";
+    handled_by?: string,
+    distributor_phone? : string,
+    distributor_email?: string,
+    distributor_name?: string,
 };
 
 export default function EventPage({
@@ -49,33 +60,86 @@ export default function EventPage({
   const isManager = role === "admin" || role === "booking_manager";
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-6">
-      {/* Header */}
-      <div className="flex items-center  justify-between">
-        <div>
-          <p className="text-lg text-gray-500">Event Detail</p>
-          <h1 className="text-2xl font-semibold">{event.event_name}</h1>
-        </div>
-        <StatusBadge state={event.status} />
+    <main
+      className="
+    mx-auto  space-y-6 p-6 max-w-5xl
+    flex flex-row-reverse  rounded
+    gap-y-6 flex-wrap gap-x-5
+  "
+    >
+      {/*Toaster: later */}
+      <div className="basis-full ">
+        {fetcher.data?.error && (
+          <p className="text-sm text-red-600">{fetcher.data.error}</p>
+        )}
+
+        {fetcher.data?.success && (
+          <p className="text-sm text-green-700">Event updated successfully.</p>
+        )}
       </div>
 
-      {isManager && (
-        <div className="mt-6 space-y-4 border-t pt-5">
+      {/* Tab for mobile */}
+      <div className="hidden">
+        <ul>
+          <li>Events</li>
+          <li>Action</li>
+        </ul>
+      </div>
+
+      {/* Actions */}
+      {isManager && event.status !== "assigned" && (
+        <div className="md:w-fit w-full  min-w-1/5">
           <h3 className="font-semibold">Manage this event</h3>
           <p className="text-muted text-xs">
             Change the status of this event as an Administrative
           </p>
 
           {event.status === "pending" && (
-            <>
-              <fetcher.Form method="post">
+            <div className="mt-6">
+              <input
+                id="approve"
+                className="sr-only peer/approve"
+                type="radio"
+                name="action-tab"
+                defaultChecked
+              />
+              <label
+                htmlFor="approve"
+                className="mx-1 px-2 py-1 rounded-full peer-checked/approve:border-2"
+              >
+                Approve
+              </label>
+
+              <input
+                id="reject"
+                className=" sr-only peer/reject"
+                type="radio"
+                name="action-tab"
+              />
+              <label
+                htmlFor="reject"
+                className="mx-1 px-2 py-1 rounded-full  peer-checked/reject:border-2"
+              >
+                Reject
+              </label>
+
+              <fetcher.Form
+                method="post"
+                className="mt-4 hidden peer-checked/approve:block"
+              >
                 <input type="hidden" name="action" value="approve" />
-                <button className="bg-info text-white w-fit" type="submit">
+                <button
+                  className="bg-primary cursor-pointer text-white w-fit"
+                  type="submit"
+                >
                   Approve event
                 </button>
               </fetcher.Form>
-              <p>Or</p>
-              <fetcher.Form method="post" className=" max-w-md space-y-2">
+
+              <fetcher.Form
+                method="post"
+                className="mt-4 max-w-md space-y-2 hidden peer-checked/reject:block"
+              >
                 <input type="hidden" name="action" value="reject" />
                 <textarea
                   name="rejection_reason"
@@ -90,38 +154,65 @@ export default function EventPage({
                   Reject event
                 </button>
               </fetcher.Form>
-            </>
-          )}
-
-          {event.status === "approved" && <AssignNewDistributor />}
-
-          {event.status === "assigned" && (
-            <div>
-              <p>
-                This event order has been assigned to a{" "}
-                <Link
-                  className="text-secondary underline"
-                  to={`/admin/users/${event.handled_by}`}
-                >
-                  distribution staff
-                </Link>
-              </p>
             </div>
           )}
 
-          {fetcher.data?.error && (
-            <p className="text-sm text-red-600">{fetcher.data.error}</p>
-          )}
+          {/* Shown only to Admin */}
+          {event.status === "approved" && <AssignNewDistributor />}
 
-          {fetcher.data?.success && (
-            <p className="text-sm text-green-700">
-              Event updated successfully.
-            </p>
-          )}
+          {/* To every online: customer and user */}
         </div>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2">
+      {event.status === "assigned" && (
+        <div className="md:w-fit w-full h-fit  min-w-1/5 bg-cream py-5  px-4 rounded-2xl">
+          <h3 className="font-semibold">Assigned Officer</h3>
+            <p className="text-muted text-xs">
+            This event order has been assigned for delivery
+            </p>
+            
+            <div className="my-6 space-y-3">
+              <h4 className=" text-muted font-medium">Details</h4>
+              <p className="flex flex-col gap-y-0.5">
+                <span className="font-medium">Name</span>
+                <span className="pl-1">{event.distributor_name}</span>
+              </p>
+              <p className="flex flex-col gap-y-0.5">
+                <span className="font-medium">Email</span>
+                <span className="pl-1">{event.distributor_email}</span>
+              </p>
+              <p className="flex flex-col gap-y-0.5">
+                <span className="font-medium">Phone Number</span>
+                <span className="pl-1">{event.distributor_phone}</span>
+              </p>
+            </div>
+            
+            <div className="my-6 space-y-3">
+              <h4 className="text-muted font-medium">Admin Action</h4>
+             <div className="flex gap-x-1 justify-between items-center">
+              <p>
+                Cancel This Event Order    
+              </p>
+              <button className="underline">Cancel</button>
+             </div>
+             <div className="flex gap-x-1 justify-between items-center">
+              <p>
+                View Officer In Charge
+              </p>            
+            <Link
+              className="text-secondary block underline"
+              to={`/admin/users/${event.handled_by}`}
+            >
+              Go
+            </Link>
+            </div>
+            </div>
+            
+        </div>
+      )}
+
+      {/*  Event Details */}
+      <div className="grow space-y-6">
         {/* Event Card */}
         <section className="rounded-2xl max-h-fit border card p-6 shadow-sm">
           <h2 className="mb-5 text-lg font-semibold">Event details</h2>
@@ -153,7 +244,8 @@ export default function EventPage({
               {/* <Clock3 className="h-5 w-5 text-gray-400" /> */}
               <div>
                 <p className="text-xs text-gray-500">Status</p>
-                <p className="font-medium capitalize">{event.status}</p>
+
+                <StatusBadge state={event.status} />
               </div>
             </div>
 
@@ -166,7 +258,7 @@ export default function EventPage({
           </div>
         </section>
 
-        {/* Drinks Card */}
+        {/* 4. Drinks Card */}
         <section className="rounded-2xl border card p-6 shadow-sm">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-lg font-semibold">Drinks</h2>
@@ -225,7 +317,7 @@ function StatusBadge({ state }: { state: EventOrder["status"] }) {
           ? "bg-green-100 text-green-700"
           : state === "cancelled"
             ? "bg-red-100 text-red-700"
-            : state === "processing"
+            : state === "in_progress"
               ? "bg-blue-100 text-blue-700"
               : state === "pending"
                 ? "bg-yellow-100 text-yellow-700"

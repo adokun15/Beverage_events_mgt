@@ -14,17 +14,29 @@ export function AssignNewDistributor() {
     fetcher.load("/admin/users?role=distribution_staff");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
+  
   const users = (fetcher.data?.users as Distributor[]) ?? [];
+  
+  const reload = () =>{
+    fetcher.load("/admin/users?role=distribution_staff");
+  }
 
   return (
+    <main className="bg-cream my-5 px-5 py-3 rounded-2xl">
+    <div className="flex items-center">
+      <p className="font-medium">Select Personal</p>
+          <button onClick={reload} className="underline">
+            Refresh
+            </button>
+     </div>
     <fetcher.Form method="post" className="space-y-2">
       <input type="hidden" name="action" value="assign" />
-
-      <select name="handled_by" className="w-fit" id="handled_by">
-        <option value="">Select personnel</option>
+        
+    {fetcher.state === "loading" ? <p>Loading personnel...</p> : 
+      <select name="handled_by" className="max-w-fit appearance-none bg-gray-50
+       px-1 py-3 rounded-2xl" id="handled_by">
         {users.map((user) => (
-          <option key={user.user_id} value={user.user_id}>
+          <option key={user.user_id} className="appearance-none" value={user.user_id}>
             <div className="flex flex-col gap-3">
               <p className="block">{user.first_name} </p>
               <p className="text-xs text-muted">
@@ -34,12 +46,12 @@ export function AssignNewDistributor() {
           </option>
         ))}
       </select>
-
-      {fetcher.state === "loading" && <p>Loading personnel...</p>}
+      }
 
       <button type="submit" className="submit_button w-fit">
-        Assign distribution staff
+        Assign
       </button>
     </fetcher.Form>
+    </main>
   );
 }

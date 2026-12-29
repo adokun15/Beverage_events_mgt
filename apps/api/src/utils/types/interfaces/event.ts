@@ -3,11 +3,25 @@ export interface IEvent {
   user_id: string;
   event_name: string;
   expected_guests: number;
-  event_poster?: string;
+  event_poster_url?: string;
   event_date: Date;
   drinks: string[];
   created_at: Date;
+  customer_id: string,
+  status:  "pending"
+    | "approved"
+    | "rejected"
+    | "assigned"
+    | "in_progress"
+    | "completed"
+    | "cancelled";
+    handled_by?: string,
+    rejection_reason?: string | null,
+    distributor_phone? : string,
+    distributor_email?: string,
+    distributor_name?: string,
 }
+  
 /*
 export interface IUpdateEvent {
   event_name?: string;
