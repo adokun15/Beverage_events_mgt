@@ -29,6 +29,7 @@ export type EventOrder = {
   event_date: string;
   expected_guests: number;
   handled_by: string;
+  created_at:Date;
   status:
     | "pending"
     | "approved"
@@ -117,11 +118,9 @@ export async function action({ request, params }: Route.ActionArgs) {
     updates.status = "approved";
   } else if (actionType === "reject") {
     const reason = String(formData.get("rejection_reason") || "").trim();
-
     if (!reason) {
       return data({ error: "Enter a rejection reason." }, { status: 400 });
     }
-
     updates.status = "rejected";
     updates.rejection_reason = reason;
   } else if (actionType === "assign") {
@@ -136,6 +135,8 @@ export async function action({ request, params }: Route.ActionArgs) {
 
     updates.status = "assigned";
     updates.handled_by = staffId;
+  }  else if (actionType === "cancelled") {
+      updates.status = "cancelled";
   } else {
     return data({ error: "Invalid event action." }, { status: 400 });
   }

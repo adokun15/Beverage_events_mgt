@@ -159,11 +159,17 @@ export default function EventPage({
 
           {/* Shown only to Admin */}
           {event.status === "approved" && <AssignNewDistributor />}
+          {event.status === "cancelled" && 
+        <div className="md:w-fit w-full h-fit mt-4 min-w-1/5  py-5   rounded-2xl">
+         <p>This Event Has been Cancelled</p>
+            </div>}
 
-          {/* To every online: customer and user */}
         </div>
       )}
 
+      
+
+      {/* To every online: ASSIGNED, COMPLETE AND IN-PROGRESS customer and user */}
       {event.status === "assigned" && (
         <div className="md:w-fit w-full h-fit  min-w-1/5 bg-cream py-5  px-4 rounded-2xl">
           <h3 className="font-semibold">Assigned Officer</h3>
@@ -187,13 +193,21 @@ export default function EventPage({
               </p>
             </div>
             
-            <div className="my-6 space-y-3">
+            {role === 'admin' && <div className="my-6 space-y-3">
               <h4 className="text-muted font-medium">Admin Action</h4>
              <div className="flex gap-x-1 justify-between items-center">
               <p>
                 Cancel This Event Order    
               </p>
-              <button className="underline">Cancel</button>
+                <fetcher.Form method="post"  >
+                <input type="hidden" name="action" value="cancelled" />
+                <button
+                  type="submit"
+                  className="w-fit rounded-lg bg-danger px-4 py-2 text-white"
+                >
+                  Cancel
+                </button>
+              </fetcher.Form>
              </div>
              <div className="flex gap-x-1 justify-between items-center">
               <p>
@@ -207,7 +221,7 @@ export default function EventPage({
             </Link>
             </div>
             </div>
-            
+}
         </div>
       )}
 
