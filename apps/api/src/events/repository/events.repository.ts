@@ -8,6 +8,7 @@ import {
   IEvent,
   IFilterEvents,
   IUpdateEvent,
+  IAssingedEvent,
 } from "../../utils/types/interfaces/event.js";
 
 //A
@@ -251,7 +252,6 @@ export const GetEvent = async (user_id: string, event_id: string) => {
     const event = res.rows[0] as IEvent;
     return event;
   } catch (e) {
-    console.log(e)
     handlePgError(e);
   }
 };
@@ -492,20 +492,45 @@ export const GetAllAssignedEvents = async (arg: {
     const searchTerm = filter.search || "";
 
     const query = `
-      SELECT
-        e.*,
+     SELECT
+        e.event_id,
+		e.created_at,
+    e.event_poster_url,
+		e.updated_at,
+		e.status,
+		e.event_name,
+		e.event_date,
         COUNT(e.event_id) OVER () AS total_count,
-        u.first_name AS first_name,
+        (u.first_name || ' ' || Coalesce(u.last_name, '')) AS full_name,
         u.email AS email,
-        u.user_id AS user_id
+        u.phone_number AS phone_number,
+        u.user_id AS customer_id,
+			    COALESCE(
+            json_agg(
+              json_build_object(
+                'drink_id', b.drink_id,
+                'name', b.name,
+                'image_url', b.image_url,
+                'quantity', ei.quantity,
+                'unit_price_minor_units', ei.unit_price_minor_units
+              )
+			   ORDER BY b.name
+            ) FILTER (WHERE b.drink_id IS NOT NULL),
+            '[]'::json
+          ) AS drinks
       FROM events e
-      LEFT JOIN users u
+     LEFT JOIN users u
         ON e.customer_id = u.user_id
-      WHERE e.handled_by = $1
+	 LEFT JOIN event_items ei
+	 	ON e.event_id = ei.event_id
+	 LEFT JOIN beverage_items b
+         ON b.drink_id = ei.drink_id
+        WHERE e.handled_by = $1
         AND (
           e.event_name ILIKE $2 || '%'
           OR u.email ILIKE $2 || '%'
         )
+      GROUP BY e.event_id, u.user_id
       ORDER BY e.event_date DESC
       OFFSET $3
       LIMIT $4
@@ -518,8 +543,9 @@ export const GetAllAssignedEvents = async (arg: {
       filter.limit || 50,
     ]);
 
-    return res.rows;
+    return res.rows as IAssingedEvent[];
   } catch (e) {
+    console.log(e)
     handlePgError(e);
   }
 };

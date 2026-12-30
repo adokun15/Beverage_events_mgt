@@ -21,6 +21,24 @@ export interface IEvent {
     distributor_email?: string,
     distributor_name?: string,
 }
+
+export interface IAssingedEvent {
+  event_id: string;
+  customer_id: string,
+  event_name: string;
+  event_date: Date;
+  full_name: string,
+  phone_number : string,
+  email: string,
+  created_at: Date;
+  updated_at: Date;
+  status: "assigned"
+  | "in_progress"
+  | "completed"
+  | "cancelled";
+  drinks: string[];
+  event_poster_url?: string;
+  }
   
 /*
 export interface IUpdateEvent {
@@ -97,3 +115,4 @@ export interface IFilterEvents {
   event_date_from?: string,
   event_date_to?: string
   }
+
