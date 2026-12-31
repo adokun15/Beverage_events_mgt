@@ -11,7 +11,6 @@ import AuthError from "../utils/exceptions/AuthError.js";
 import ValidationError from "../utils/exceptions/validationError.js";
 
 const jwtSecret = process.env.JWT_SECRET as string;
-/*Implement auth with lucia Auth! */
 export const LoginController = asyncHandler(
   async (req: Request, res: Response) => {
     const credientials = req.body as {

@@ -8,7 +8,7 @@ const pool = new Pool({
   database: process.env.PGDATABASE,
 });
 pool.on("connect", () => {
-  console.log("DB connected!");
+  console.log("Database connection Successful!");
 });
 
 export default pool;

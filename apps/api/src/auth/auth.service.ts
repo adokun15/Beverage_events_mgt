@@ -5,7 +5,7 @@ import {
 } from "../users/repository/users.repository.js";
 import bc from "bcrypt";
 import jwt from "jsonwebtoken";
-import { getResetToken, upsertToken } from "./repository/resetToken.js";
+import { ClearLoginAttempts, getResetToken, IsLoginLocked, RecordFailedLogin, upsertToken } from "./repository/auth.repository.js";
 import AuthError from "../utils/exceptions/AuthError.js";
 import { SendPassWordResetCode } from "../utils/brevo/sendPasswordResetCode.js";
 
@@ -35,15 +35,25 @@ interface ISignup extends IAuth {
 
 const secret = process.env.JWT_SECRET as string;
 export const LoginWithEmailAndPassword = async (arg: IAuth) => {
-  try {
-    //check up email on db
-    const user = await GetUser(arg.email, "email");
+  const email = arg.email.trim().toLowerCase();
 
-    if (!user || !user.email) {
-      throw new AuthError("Invalid Email or Password");
-    }
+  try {      
+  // Check rate limit
+  if (await IsLoginLocked(email)) {
+    throw new AuthError(
+      "Too many failed attempts. Try again in 15 minutes.",
+    );
+  }
 
-    if (user.is_active === false) {
+  //check up email on db
+  const user = await GetUser(email, "email");
+
+  if (!user || !user.email) {
+    await RecordFailedLogin(email);
+    throw new AuthError("Invalid Email or Password");
+  }
+  
+  if (user.is_active === false) {
       throw new AuthError(
         "This account has been deactivated. Contact an administrator.",
       );
@@ -53,8 +63,12 @@ export const LoginWithEmailAndPassword = async (arg: IAuth) => {
 
     //Check if email and password match with the one on db;
     if (!isMatched) {
+      await RecordFailedLogin(email);
       throw new AuthError("Invalid Email or Password");
     }
+
+    //Clear timout
+    await ClearLoginAttempts(user.email);
 
     //create a new token: 1d
     const token = jwt.sign(
@@ -83,8 +97,11 @@ export const LoginWithEmailAndPassword = async (arg: IAuth) => {
 };
 
 export const SignupWithEmailAndPassword = async (arg: ISignup) => {
+  const email = arg.email.trim().toLowerCase();
+
+  
   //check up email on db
-  const user = await GetUser(arg.email, "email");
+  const user = await GetUser(email, "email");
 
   //if email don't exist then create user;
   if (user && user.email) {
@@ -93,8 +110,8 @@ export const SignupWithEmailAndPassword = async (arg: ISignup) => {
 
   //create user with email and name, encypted password in db
   const newuser = await CreateUser({
-    email: arg.email,
-    first_name: arg.first_name || arg.email.split("@")[0],
+    email: email,
+    first_name: arg.first_name || email.split("@")[0],
     last_name: arg.last_name || null,
     password: await bc.hash(arg.password, 10),
   });

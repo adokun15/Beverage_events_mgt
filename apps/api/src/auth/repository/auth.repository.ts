@@ -68,3 +68,67 @@ export const upsertToken = async (arg: {
     handlePgError(e);
   }
 };
+
+//Rate limit llgin attempt
+export const IsLoginLocked = async (email: string) => {
+  try{
+    const result = await pool.query(
+      `
+    SELECT locked_until > NOW() AS is_locked
+    FROM login_attempts
+    WHERE email = $1;
+    `,
+    [email],
+  );
+  
+  return result.rows[0]?.is_locked === true;
+}catch(e){
+  console.log(e)
+  handlePgError(e)
+}
+};
+
+
+export const RecordFailedLogin = async (email: string) => {
+  try{
+    console.log('hi')
+    await pool.query(
+      `
+    INSERT INTO login_attempts (email, failed_attempts)
+    VALUES ($1, 1)
+    ON CONFLICT (email)
+    DO UPDATE SET
+      failed_attempts = CASE
+        WHEN login_attempts.locked_until IS NOT NULL
+          AND login_attempts.locked_until <= NOW()
+        THEN 1
+        ELSE login_attempts.failed_attempts + 1
+      END,
+      locked_until = CASE
+        WHEN (
+          CASE
+            WHEN login_attempts.locked_until IS NOT NULL
+              AND login_attempts.locked_until <= NOW()
+            THEN 1
+            ELSE login_attempts.failed_attempts + 1
+            END
+            ) >= 5
+            THEN NOW() + INTERVAL '15 minutes'
+            ELSE NULL
+            END,
+            updated_at = NOW();
+            `,
+            [email],
+          );
+        }catch (e){
+          console.log(e)
+          handlePgError(e)
+        }
+};
+
+export const ClearLoginAttempts = async (email: string) => {
+  await pool.query(
+    `DELETE FROM login_attempts WHERE email = $1`,
+    [email],
+  );
+};
