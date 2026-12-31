@@ -1,4 +1,4 @@
-import EventError from "@/utils/exceptions/EventError.js";
+import EventError from "../../utils/exceptions/EventError.js";
 import pool from "../../utils/database/index.js";
 import { DbUpdateHelper } from "../../utils/database/updateHelper.js";
 import { handlePgError } from "../../utils/exceptions/dbError.js";

@@ -18,6 +18,8 @@ import EventRoute from "./events/events.route.js";
 import BeverageRoute from "./beverages/beverages.routes.js";
 import UserRouter from "./users/users.route.js";
 import { AuthorizationClientRequest } from "./utils/middleware/auth.js";
+import { createServer } from "node:http";
+import pool from "./utils/database/index.js";
 
 //dotenv.config({ path: ".env.local" });
 dotenv.config({
@@ -57,12 +59,71 @@ app.use(errorResponseHandler);
 //Log SomeEles
 app.use(errorLoggingMiddleWare);
 
-const PORT = 8080;
 
-if (process.env.NODE_ENV !== "production") {
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
+
+const PORT = Number(process.env.PORT) || 8080;
+
+let server: ReturnType<typeof createServer> | undefined;
+let isShuttingDown = false;
+
+async function bootstrap() {
+  try {
+    // Verify database connectivity before starting.
+    await pool.query("SELECT 1");
+    console.log("Database connected.");
+
+    server = createServer(app);
+
+    server.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Application startup failed:", error);
+
+    await pool.end().catch(console.error);
+    process.exitCode = 1;
+  }
 }
 
-export default app;
+const gracefulShutdown = async (signal: string) => {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+
+  console.log(`${signal} received. Starting graceful shutdown...`);
+
+  const timeout = setTimeout(() => {
+    console.error("Shutdown timed out. Forcing exit.");
+
+    server?.closeAllConnections();
+    process.exit(1);
+  }, 15000);
+
+  try {
+    if (server?.listening) {
+      await new Promise<void>((resolve, reject) => {
+        server!.close((error) => {
+          if (error) reject(error);
+          else resolve();
+        });
+      });
+    }
+
+    await pool.end();
+
+    console.log("PostgreSQL pool disconnected.");
+    console.log("Application shutdown completed.");
+
+    process.exitCode = 0;
+  } catch (error) {
+    console.error("Graceful shutdown failed:", error);
+    process.exitCode = 1;
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
+process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+process.on("SIGINT", () => gracefulShutdown("SIGINT"));
+
+bootstrap();
+
