@@ -1,3 +1,4 @@
+import EventError from "@/utils/exceptions/EventError.js";
 import pool from "../../utils/database/index.js";
 import { DbUpdateHelper } from "../../utils/database/updateHelper.js";
 import { handlePgError } from "../../utils/exceptions/dbError.js";
@@ -11,7 +12,7 @@ import {
   IAssingedEvent,
 } from "../../utils/types/interfaces/event.js";
 
-//A
+//Create New Event Request
 export const CreateNewEvent = async (
   userId: string,
   event_arg: ICreateEvent,
@@ -55,6 +56,31 @@ export const CreateNewEvent = async (
     }
 
     await client.query("BEGIN");
+
+    // Lock event creation per user to prevent concurrent requests bypassing the limit.
+await client.query(
+  `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`,
+  [userId],
+);
+
+// Check the user's event creation limit.
+const limitResult = await client.query(
+  `
+  SELECT COUNT(*)::int AS total
+  FROM events
+  WHERE customer_id = $1
+    AND created_at >= NOW() - INTERVAL '1 hour';
+  `,
+  [userId],
+);
+
+if (limitResult.rows[0].total >= 3) {
+  throw new EventError(
+    "You can only create 3 event requests per hour. Please try again later.",
+    429,
+  );
+}
+
 
     // Confirm that every selected drink exists and is available.
     const drinkResult = await client.query(
@@ -120,13 +146,16 @@ export const CreateNewEvent = async (
       throw error;
     }
 
+    if (error instanceof EventError) {
+      throw error;
+    }
+
     handlePgError(error);
   } finally {
     client.release();
   }
 };
 
-//a
 
 export const UpdateManagedEvent = async (
   event_id: string,
