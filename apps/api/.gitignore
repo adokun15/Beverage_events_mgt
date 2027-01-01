@@ -1,4 +1,4 @@
 /.env.local
 /fix-imports.mjs
-/test_email.js
 /utils/database/migration
+/test_email.js
